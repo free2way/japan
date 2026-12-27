@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { statSync, existsSync } from 'node:fs'
 import { levels, groups, units, label, counts } from '../src/levels.js'
 import { kana, words, lessons, rows, soundKey } from '../src/course.js'
-import { scenes, sentences } from '../src/scenes.js'
+import { businessScenes, businessSentences } from '../src/business.js'
+import { scenes, sentences, dailyScenes, dailySentences } from '../src/scenes.js'
 import { passages } from '../src/passages.js'
 import {
   loadLevel,
@@ -55,12 +56,29 @@ test('each level contains both receptive and productive material', () => {
     for (const mode of [false, true])
       assert.equal(passages[level].filter((p) => p.listen === mode).length, 6)
   }
-  assert.equal(scenes.length, 6)
+  assert.equal(dailyScenes.length, 6)
+  assert.equal(businessScenes.length, 6)
+  assert.equal(new Set(scenes.map((s) => s.id)).size, 12)
   for (const s of scenes) {
     assert.equal(s.turns.length, 6)
     s.turns.forEach((line, i) => {
       if (i % 2) assert.ok(line.parts.length > 1)
       assert.equal(line.parts.join(''), line.j)
+    })
+  }
+})
+test('IT dialogues have searchable, playable phrases with separate review choices', () => {
+  assert.equal(dailySentences.length, 51)
+  assert.equal(businessSentences.length, 36)
+  assert.equal(new Set(sentences.map(idOf)).size, sentences.length)
+  for (const s of businessScenes) {
+    assert.ok(existsSync('public' + s.img))
+    s.turns.forEach((c, i) => {
+      assert.equal(c.sceneName, s.name)
+      assert.ok(c.zh && c.ro)
+      if (i % 2) assert.ok(c.tip)
+      assert.equal(items[idOf(c)], c)
+      assert.ok(options(c).every((v) => businessSentences.includes(v)))
     })
   }
 })

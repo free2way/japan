@@ -1973,3 +1973,57 @@ canvas {
     display: none;
   }
 }
+
+.scene-toolbar {
+  justify-content: flex-start;
+  margin: 0 0 24px;
+}
+.scene-toolbar .link {
+  margin-left: auto;
+  color: var(--red);
+}
+.scene-source {
+  display: block;
+  color: var(--red);
+  margin-bottom: 3px;
+}
+.conversation .chat .icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.conversation .chat p,
+.conversation > p {
+  overflow-wrap: anywhere;
+}
+.conversation .line .link {
+  flex-shrink: 0;
+}
+.usage-tip {
+  margin: 12px 0;
+  align-items: flex-start;
+}
+.usage-tip svg {
+  margin-top: 3px;
+}
+@media (max-width: 480px) {
+  .scene-toolbar {
+    gap: 8px;
+  }
+  .scene-toolbar .switch button {
+    padding-inline: 9px;
+  }
+  .scene-toolbar .link {
+    font-size: 13px;
+    gap: 1px;
+  }
+  .scene-toolbar small {
+    font-size: 12px;
+  }
+}
+
+.replay {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}

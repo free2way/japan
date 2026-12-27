@@ -1,3 +1,4 @@
+import { businessScenes, businessSentences } from './business.js'
 // Each pair forms one turn. Vertical bars are the word boundaries for assembling a reply.
 const dialogue = `咖啡店点单|店员|点一杯热咖啡，选择在店内喝
 いらっしゃいませ。|irasshaimase|欢迎光临。
@@ -46,7 +47,7 @@ const dialogue = `咖啡店点单|店员|点一杯热咖啡，选择在店内喝
 歩いて|何分|ですか。|aruite nanpun desu ka|走路要几分钟？
 五分くらいです。|gofun kurai desu|大概五分钟。
 ありがとう|ございます。|arigatou gozaimasu|非常感谢。`
-export const scenes = dialogue.split('\n\n').map((group, id) => {
+export const dailyScenes = dialogue.split('\n\n').map((group, id) => {
   const [header, ...lines] = group.split('\n')
   const [name, role, goal] = header.split('|')
   const turns = lines.map((line) => {
@@ -79,6 +80,8 @@ export const basics = `おはようございます。|ohayou gozaimasu|早上好
     const [j, ro, zh] = line.split('|')
     return { j, ro, zh }
   })
-export const sentences = [
-  ...new Map([...basics, ...scenes.flatMap((s) => s.turns)].map((s) => [s.j, s])).values(),
+export const scenes = [...dailyScenes, ...businessScenes]
+export const dailySentences = [
+  ...new Map([...basics, ...dailyScenes.flatMap((s) => s.turns)].map((s) => [s.j, s])).values(),
 ]
+export const sentences = [...dailySentences, ...businessSentences]

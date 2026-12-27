@@ -15,3 +15,16 @@ Middle RIGHT: tiny inviting Japanese ramen shop at dusk, warm glowing paper lant
 Bottom LEFT: traditional Japanese ryokan inn lobby, warm wood, ikebana, reception desk, courtyard view with maple trees.
 Bottom RIGHT: spring japanese street with pale pink cherry blossoms, a little crosswalk at the crossroads, a blue street arrow sign and distant Kyoto pagoda.
 Avoid readable text, no captions, no legible letters, no branding, no graphics, no people, NO gutters, NO margins. Keep a strict equal sized 2 column x 3 row grid.
+
+## public/scene6.webp – public/scene11.webp
+
+使用内置 imagegen 工具，以项目原有的咖啡店插画为风格参考。通过 `node scripts/business-images.mjs <原图路径>` 切分图集并转换为 WebP。
+
+Create ONE matching production sprite atlas for a Japanese language study website. Use the attached coffee shop painting ONLY as the style reference. Landscape canvas 1536 by 1024, EXACTLY two columns by THREE equal rows, six equal wide rectangular 2.25:1 panels, boundaries exactly at 50% width and 33.33% and 66.67% height. Full bleed, no lines, gutters, margins or borders. Each cell is its own scene, beautifully detailed Japanese watercolor and gouache illustration on ivory textured paper, intricate fine pen detail, poetic natural light, cozy modern Tokyo IT office life. No people. Keep the main props in the middle of each cell for banner cropping. Clear variation of lighting, palette and camera angle between cells.
+Top LEFT: wide view of a bright Tokyo morning standup meeting room, long light oak table with open laptop and coffee cups, teal chairs, sunny picture windows with Tokyo Tower and skyline.
+Top RIGHT: close-up of a designer's whiteboard by potted greenery, diagram of simple connected app wireframes, clusters of small peach, blue and yellow sticky notes, markers, warm wood frame.
+Middle LEFT: close-up of one elegant dark green office desk landline telephone with coiled cord at a receptionist desk in foreground, sunlit yellow flowers, open cream notebook and pencil, pink cherry blossoms outside.
+Middle RIGHT: developer's desk close-up in a leafy modern studio, two large dark monitors with abstract lines of colorful code and red-green code review diff, mechanical keyboard, headphones resting nearby, afternoon light.
+Bottom LEFT: software release planning at sunset, focus on spiral-bound tabletop calendar with a single circled date and a red pen, next to an open laptop with green check symbol, orange evening skyline beyond.
+Bottom RIGHT: night operations center bathed in navy blue, several wall monitors showing glowing incident graphs with a red spike, blurred Tokyo night view, amber desk light, server cabinet with tiny lights.
+All six beautiful paintings reach the cell edges completely. NO typography, no legible text or numbers, no people, no logos or watermarks. No captions.

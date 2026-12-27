@@ -24,7 +24,8 @@ import {
   Settings2,
 } from 'lucide-react'
 import { lessons, rows, words, getScript, getType, soundKey } from './course'
-import { scenes, sentences } from './scenes'
+import { dailyScenes, dailySentences } from './scenes'
+import { businessScenes, businessSentences } from './business'
 import { levels, groups, labels, num, units } from './levels'
 import { streak, today, idOf, items, dueNow, updateMemory, shuffle } from './memory'
 import { Context, useApp, usePlayer, useLevels, PlayAll, Listen, More, Modal, Favorite } from './common'
@@ -40,11 +41,13 @@ const nav = [
   ['scenes', '情景对话', MessagesSquare],
   ['review', '复习中心', RotateCcw],
 ]
-function currentPage() {
-  return nav.find((n) => n[0] === location.hash.slice(1))?.[0] || 'home'
+function currentPage(hash) {
+  if (hash === '#scenes/it') return 'scenes'
+  return nav.find((n) => n[0] === hash.slice(1))?.[0] || 'home'
 }
 function App({ account }) {
-  const [page, setPage] = useState(currentPage)
+  const [hash, setHash] = useState(location.hash)
+  const page = currentPage(hash)
   const [modal, setModal] = useState(null),
     [message, setMessage] = useState(''),
     [filter, setFilter] = useState(0)
@@ -81,7 +84,7 @@ function App({ account }) {
   }
   function change() {
     close()
-    setPage(currentPage())
+    setHash(location.hash)
     window.scrollTo(0, 0)
   }
   function go(id, tab = 0) {
@@ -220,10 +223,12 @@ function App({ account }) {
         <Page
           key={page + filter}
           initial={
-            (page === 'course' && typeof filter === 'string') ||
-            (page === 'words' && typeof filter === 'number')
-              ? filter
-              : 0
+            page === 'scenes'
+              ? hash === '#scenes/it'
+              : (page === 'course' && typeof filter === 'string') ||
+                  (page === 'words' && typeof filter === 'number')
+                ? filter
+                : 0
           }
         />
       </main>
@@ -279,7 +284,7 @@ function Account() {
           ))}
         </div>
       </div>
-      <button className="row-button" onClick={() => go('words', 2)}>
+      <button className="row-button" onClick={() => go('words', 3)}>
         <Bookmark size={18} />
         我的收藏 <small>{profile.saved.length}</small>
         <ChevronRight />
@@ -297,7 +302,13 @@ function Detail({ c }) {
   const { start, close } = useApp()
   return (
     <>
-      <h3>{c.hi ? getScript(c.kat) : c.level ? c.level + ' · ' + labels[c.kind] : '词句练习'}</h3>
+      <h3>
+        {c.hi
+          ? getScript(c.kat)
+          : c.level
+            ? c.level + ' · ' + labels[c.kind]
+            : c.sceneName || '词句练习'}
+      </h3>
       <CardFace c={c} />
       <button
         className="btn primary fill"
@@ -443,9 +454,13 @@ function Home() {
       </section>
       <section>
         <Heading title="情景对话">
+          <button className="link red" onClick={() => go('scenes/it')}>
+            IT 商务
+          </button>
+          <i className="sep" />
           <More onClick={() => go('scenes')}>全部场景</More>
         </Heading>
-        <SceneCards limit={3} />
+        <SceneCards list={dailyScenes.slice(0, 3)} />
       </section>
       <section>
         <Heading title="学习路径">
@@ -463,11 +478,11 @@ function Home() {
     </>
   )
 }
-function SceneCards({ limit = 6 }) {
+function SceneCards({ list }) {
   const { open, profile } = useApp()
   return (
     <div className="scenes">
-      {scenes.slice(0, limit).map((s) => (
+      {list.map((s) => (
         <button key={s.id} onClick={() => open('scene', { scene: s })}>
           <div className="scene-img">
             <img src={s.img} alt="" loading="lazy" />
@@ -482,12 +497,39 @@ function SceneCards({ limit = 6 }) {
     </div>
   )
 }
-function ScenePage() {
+function ScenePage({ initial: business }) {
+  const { profile, go } = useApp()
+  const list = business ? businessScenes : dailyScenes
+  const completed = list.filter((scene) => profile.done.includes('scene' + scene.id)).length
   return (
     <>
       <h1>情景对话</h1>
-      <p className="lead">选择一个场景，听对方说话，拼出你的回答，再用自己的声音说一遍。</p>
-      <SceneCards />
+      <p className="lead">
+        {business
+          ? '你是开发工程师。听同事或客户说话，拼出回答，再跟读练习。'
+          : '选择一个场景，听对方说话，拼出你的回答，再用自己的声音说一遍。'}
+      </p>
+      <div className="line scene-toolbar">
+        <div className="switch" role="group" aria-label="场景分类">
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              aria-pressed={business === value}
+              className={business === value ? 'chosen' : ''}
+              onClick={() => {
+                location.hash = value ? 'scenes/it' : 'scenes'
+              }}
+            >
+              {value ? 'IT 商务' : '日常生活'}
+            </button>
+          ))}
+        </div>
+        <small className="muted">
+          已完成 {completed} / {list.length}
+        </small>
+        {business && <More onClick={() => go('words', 2)}>商务句库</More>}
+      </div>
+      <SceneCards list={list} />
     </>
   )
 }
@@ -562,7 +604,10 @@ export function Entry({ c }) {
       <button onClick={() => detail(c)}>
         <strong lang="ja">{c.pattern || c.j}</strong>
         <small>{c.kind < 2 ? c.sound : c.ro}</small>
-        <span>{c.zh || c.hint}</span>
+        <span>
+          {c.sceneName && <small className="scene-source">{c.sceneName}</small>}
+          {c.zh || c.hint}
+        </span>
       </button>
       <Listen c={c} />
       <Favorite c={c} />
@@ -574,23 +619,26 @@ function Library({ initial }) {
   const [tab, setTab] = useState(initial),
     [text, setText] = useState(''),
     [count, setCount] = useState(30)
-  const level = levels[tab - 2]
-  const pending = useLevels(tab === 2 ? savedLevels(profile.saved) : [level])
+  const level = tab > 3 ? levels[tab - 3] : undefined
+  const pending = useLevels(tab === 3 ? savedLevels(profile.saved) : [level])
   const pool =
-    tab < 2
-      ? [words, sentences][tab]
-      : tab === 2
+    tab < 3
+      ? [words, dailySentences, businessSentences][tab]
+      : tab === 3
         ? profile.saved.map((id) => items[id]).filter(Boolean)
         : groups[level]?.[0] || []
   const list = pool.filter((c) =>
-    [c.j, c.zh, c.ro, c.sound, c.pattern].join(' ').toLowerCase().includes(text.trim().toLowerCase()),
+    [c.j, c.zh, c.ro, c.sound, c.pattern, c.sceneName]
+      .join(' ')
+      .toLowerCase()
+      .includes(text.trim().toLowerCase()),
   )
   return (
     <>
       <h1>词句本</h1>
       <p className="lead">查找单词和常用句，点收藏图标加入自己的练习清单。</p>
       <div className="tabs">
-        {['入门单词', '常用句', '我的收藏', ...levels.slice(1)].map((t, i) => (
+        {['入门单词', '常用句', 'IT 商务', '我的收藏', ...levels.slice(1)].map((t, i) => (
           <button
             key={t}
             className={tab === i ? 'selected' : ''}
@@ -615,7 +663,7 @@ function Library({ initial }) {
                   setText(e.target.value)
                   setCount(30)
                 }}
-                placeholder="搜索日语、中文或罗马音"
+                placeholder={tab === 2 ? '搜索场景、日语、中文或罗马音' : '搜索日语、中文或罗马音'}
               />
             </label>
             {list.length > 0 && (
@@ -631,7 +679,7 @@ function Library({ initial }) {
           <p className="muted">
             {list.length
               ? '共 ' + list.length + ' 条'
-              : tab === 2 && !text
+              : tab === 3 && !text
                 ? '还没有收藏。点词句旁的书签即可保存。'
                 : '没有匹配的词句，试试其他关键词。'}
           </p>

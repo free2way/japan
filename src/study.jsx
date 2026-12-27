@@ -12,7 +12,7 @@ import {
 import { getScript, rows } from './course'
 import { labels, levels, label, units, unitKey, num } from './levels'
 import { options, matches, shuffle, idOf, recordAttempt, dictationHint } from './memory'
-import { useApp, Listen, Recorder, Trace, Favorite, useLevels } from './common'
+import { useApp, Listen, Recorder, Trace, Favorite, useLevels, PlayAll } from './common'
 export function Progress({ at, total, title }) {
   return (
     <div className="stephead">
@@ -108,6 +108,7 @@ export function CardFace({ c }) {
                     {c.zh}
                     {kanji && ' · 本课练习' + c.readingType}
                   </p>
+                  {c.tip && <UsageTip text={c.tip} />}
                   {kanji && example && (
                     <div className="word">
                       例词 <span lang="ja">{example.j}</span>
@@ -342,13 +343,18 @@ export function Practice({ list, typing = [], unit }) {
     </>
   )
 }
-export function Result({ title, body, following }) {
+export function Result({ title, body, following, dialogue }) {
   const { close, start, go } = useApp()
   return (
     <div className="result">
       <CircleCheck size={52} />
       <h2>{title}</h2>
       <p>{body}</p>
+      {dialogue && (
+        <div className="replay">
+          <PlayAll list={dialogue} />
+        </div>
+      )}
       <div className="bottom">
         <button className="btn light" onClick={close}>
           完成
@@ -370,6 +376,14 @@ export function Result({ title, body, following }) {
     </div>
   )
 }
+function UsageTip({ text }) {
+  return (
+    <div className="memo usage-tip">
+      <Lightbulb size={18} />
+      <span>{text}</span>
+    </div>
+  )
+}
 function Turn({ scene, n, next }) {
   const { play, grade } = useApp()
   const line = scene.turns[n * 2],
@@ -381,8 +395,11 @@ function Turn({ scene, n, next }) {
   const [used, set] = useState([]),
     [hint, show] = useState(false),
     [error, setError] = useState(false)
+  const container = useRef(null)
   const finished = used.map((i) => parts[i]).join('') === reply.j
   useEffect(() => {
+    const dialog = container.current.closest('dialog')
+    if (dialog) dialog.scrollTop = 0
     play(line)
   }, [])
   function select(i) {
@@ -396,13 +413,14 @@ function Turn({ scene, n, next }) {
     } else play({ j: parts[i], chunk: true })
   }
   return (
-    <div className="conversation">
+    <div className="conversation" ref={container}>
       <small>{scene.role}</small>
       <div className="chat">
         <button lang="ja" onClick={() => play(line)}>
           {line.j}
         </button>
         <Listen c={line} />
+        {line.sceneName && <Favorite c={line} />}
         <p>{line.ro}</p>
         <p>{line.zh}</p>
       </div>
@@ -464,8 +482,15 @@ function Turn({ scene, n, next }) {
       ) : (
         <>
           <p>{reply.ro}</p>
+          {reply.tip && <UsageTip text={reply.tip} />}
           <div className="listen-tools">
             <Listen c={reply} label="听示范" />
+            {reply.sceneName && (
+              <>
+                <Listen c={reply} slow label="慢速" />
+                <Favorite c={reply} />
+              </>
+            )}
             <Recorder />
           </div>
           <button className="btn fill primary" onClick={next}>
@@ -486,7 +511,10 @@ export function Conversation({ scene }) {
       finish('scene' + scene.id)
       open('result', {
         title: scene.name + ' · 完成',
-        body: '你已完成三轮对话。可以在词句本里找到这些句子，再试着独立说一遍。',
+        dialogue: scene.turns,
+        body: scene.turns[0].sceneName
+          ? '三轮对话已完成。到词句本的「IT 商务」里搜索「' + scene.name + '」，可以复习本场景的六句话。'
+          : '你已完成三轮对话。可以在词句本里找到这些句子，再试着独立说一遍。',
       })
     }
   }

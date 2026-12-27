@@ -1,6 +1,7 @@
 import { groups, readLevel, poolFor, label } from './levels.js'
 import { kana, words, lessons } from './course.js'
-import { sentences } from './scenes.js'
+import { sentences, dailySentences } from './scenes.js'
+import { businessSentences } from './business.js'
 export const idOf = (c) => c.id || (c.hi ? 'k:' : 'w:') + c.j
 export const items = Object.fromEntries([...kana, ...words, ...sentences].map((c) => [idOf(c), c]))
 const loading = new Map()
@@ -127,7 +128,9 @@ export function options(c) {
     (c.hi
       ? lessons.find((row) => row.includes(c))
       : c.j.endsWith('。') || c.j.endsWith('？')
-        ? sentences
+        ? c.sceneName
+          ? businessSentences
+          : dailySentences
         : words)
   const others = pool.filter((v) => {
     if (v === c || label(v) === label(c)) return false
